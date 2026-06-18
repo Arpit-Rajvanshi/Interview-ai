@@ -31,6 +31,9 @@ const useStore = create((set, get) => ({
   dashboardData: null,
   isLoadingDashboard: false,
 
+  // Agentic state — SSE live events
+  agentEvents: [],
+
   // UI state
   theme: 'dark',
   sidebarOpen: true,
@@ -120,6 +123,24 @@ const useStore = create((set, get) => ({
     interviewPhase: 'idle',
     uploadProgress: 0,
   }),
+
+  hydrateSession: (data) => set({
+    sessionId: data.session_id,
+    candidateProfile: data.candidate_profile,
+    questions: data.questions || [],
+    currentQuestionIndex: data.questions && data.questions.length > 0 ? data.questions.length - 1 : 0,
+    answers: data.answers || [],
+    evaluations: data.evaluations || [],
+    weaknessMap: data.weakness_map || {},
+    interviewPhase: data.status === 'complete' ? 'complete' : data.questions && data.questions.length > 0 ? 'active' : 'idle',
+    memoryDepth: data.questions ? data.questions.length : 0,
+    currentTopic: data.questions && data.questions.length > 0 ? data.questions[data.questions.length - 1].topic : null,
+    difficultyLevel: data.questions && data.questions.length > 0 ? data.questions[data.questions.length - 1].difficulty : 'Adaptive',
+  }),
 }));
+
+if (typeof window !== 'undefined') {
+  window.__store__ = useStore;
+}
 
 export default useStore;

@@ -8,6 +8,7 @@ Trade-offs implemented:
 - Personalization vs API Cost: Cached skill profiles, batch evaluation
 """
 
+import os
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -27,10 +28,13 @@ app = FastAPI(
     redoc_url="/api/redoc",
 )
 
-# CORS middleware for React frontend
+# CORS — configurable via env for production deployments
+_default_origins = "http://localhost:5173,http://localhost:3000"
+CORS_ORIGINS = os.getenv("CORS_ORIGINS", _default_origins).split(",")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000"],
+    allow_origins=[o.strip() for o in CORS_ORIGINS],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

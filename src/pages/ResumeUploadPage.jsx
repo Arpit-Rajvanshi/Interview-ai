@@ -150,6 +150,56 @@ export default function ResumeUploadPage() {
     maxSize: 5 * 1024 * 1024, // 5MB
   });
 
+  const handleSampleResume = async () => {
+    const sampleText = `Arpit Rajvanshi
+Senior Software Engineer
+Email: arpit@example.com
+Experience: 6 years
+
+Summary:
+Experienced Software Engineer specializing in Python, FastAPI, React, and building distributed systems. Skilled in database design (SQL/NoSQL) and scaling backend services.
+
+Skills:
+Python, JavaScript, React, FastAPI, SQL, PostgreSQL, SQLite, Git, Docker, System Design, REST APIs
+
+Projects:
+1. E-Commerce Backend: Built a scalable microservices-based backend using Python and FastAPI, handling 10k+ requests per minute. Implemented Redis caching to reduce latency by 40%.
+2. Real-Time Chat Application: Developed a web-based messaging app using React, WebSocket, and PostgreSQL. Used PostgreSQL indexing to optimize message retrieval.
+
+Education:
+Bachelor of Technology in Computer Science
+`;
+    const sampleFile = new File([sampleText], "sample_resume.txt", { type: "text/plain" });
+    setFile(sampleFile);
+    setPhase('uploading');
+    setProgress(0);
+    setErrorMsg('');
+
+    try {
+      const response = await uploadResume(sampleFile, (pct) => {
+        setProgress(pct);
+        if (pct === 100) setPhase('parsing');
+      });
+
+      setPhase('parsing');
+      for (let i = 0; i < PARSING_STAGES.length; i++) {
+        setParsingStage(i);
+        await new Promise(r => setTimeout(r, PARSING_STAGES[i].duration));
+      }
+      setParsingStage(PARSING_STAGES.length);
+
+      setResult(response.data);
+      setSession(response.data.session_id, response.data.candidate_profile, response.data.parsed_resume);
+      setPhase('done');
+      toast.success('Sample resume loaded successfully!');
+    } catch (err) {
+      setPhase('error');
+      const msg = err.response?.data?.detail || 'Failed to load sample resume.';
+      setErrorMsg(msg);
+      toast.error(msg);
+    }
+  };
+
   const handleUpload = async () => {
     if (!file) return;
     setPhase('uploading');
@@ -246,9 +296,20 @@ export default function ResumeUploadPage() {
                     <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 8 }}>
                       {isDragActive ? 'Drop your resume here' : 'Drag & drop your resume'}
                     </div>
-                    <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+                    <div style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 12 }}>
                       Supports PDF, DOCX, TXT · Max 5MB
                     </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSampleResume();
+                      }}
+                      className="btn-ghost"
+                      style={{ padding: '6px 12px', fontSize: 12, display: 'inline-flex', alignItems: 'center', gap: 6, margin: '8px auto 0' }}
+                    >
+                      <Zap size={12} /> Use Sample Resume
+                    </button>
                   </motion.div>
                 )}
               </AnimatePresence>

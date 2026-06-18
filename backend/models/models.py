@@ -46,6 +46,8 @@ class InterviewSession(Base):
     questions = relationship("Question", back_populates="session", cascade="all, delete-orphan")
     weaknesses = relationship("WeaknessTracking", back_populates="session", cascade="all, delete-orphan")
     analytics_snapshots = relationship("AnalyticsSnapshot", back_populates="session", cascade="all, delete-orphan")
+    agent_logs = relationship("AgentLog", back_populates="session", cascade="all, delete-orphan")
+    semantic_memories = relationship("SemanticMemory", back_populates="session", cascade="all, delete-orphan")
 
 
 class Question(Base):
@@ -88,12 +90,15 @@ class Evaluation(Base):
     score_clarity = Column(Integer, nullable=False)
     score_depth = Column(Integer, nullable=False)
     score_confidence = Column(Integer, nullable=False)
+    score_architecture = Column(Integer, nullable=True, default=50)
+    score_tradeoff = Column(Integer, nullable=True, default=50)
     overall_score = Column(Integer, nullable=False)
     found_concepts_json = Column(JSON, nullable=False)
     weak_concepts_json = Column(JSON, nullable=False)
     strengths = Column(Text, nullable=False)
     improvements = Column(Text, nullable=False)
     tip = Column(Text, nullable=False)
+    followup_json = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     answer = relationship("Answer", back_populates="evaluation")
@@ -120,3 +125,31 @@ class AnalyticsSnapshot(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     session = relationship("InterviewSession", back_populates="analytics_snapshots")
+
+
+class AgentLog(Base):
+    __tablename__ = "agent_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    session_id = Column(String, ForeignKey("interview_sessions.id"), nullable=False)
+    agent_name = Column(String, nullable=False)
+    action = Column(String, nullable=False)
+    message = Column(Text, nullable=False)
+    data_json = Column(JSON, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    session = relationship("InterviewSession", back_populates="agent_logs")
+
+
+class SemanticMemory(Base):
+    __tablename__ = "semantic_memories"
+
+    id = Column(Integer, primary_key=True, index=True)
+    session_id = Column(String, ForeignKey("interview_sessions.id"), nullable=False)
+    memory_type = Column(String, nullable=False) # e.g. "project", "failed_concept", "weakness"
+    content = Column(Text, nullable=False)
+    embedding_json = Column(JSON, nullable=False) # List of floats
+    meta_json = Column(JSON, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    session = relationship("InterviewSession", back_populates="semantic_memories")

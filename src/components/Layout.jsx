@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Brain, BarChart3, Upload, Play, Zap, Menu, X, LogIn, LogOut } from 'lucide-react';
+import { Brain, BarChart3, Upload, Play, Zap, History, LogIn, LogOut } from 'lucide-react';
 import { useState } from 'react';
 import useStore from '../store/useStore';
 import { registerUser, loginUser } from '../api/client';
@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { label: 'Dashboard', icon: BarChart3, path: '/dashboard' },
   { label: 'Upload Resume', icon: Upload, path: '/upload' },
   { label: 'Interview', icon: Play, path: '/interview' },
+  { label: 'History', icon: History, path: '/history' },
 ];
 
 function AuthModal({ isOpen, onClose }) {
@@ -222,7 +223,7 @@ export default function Layout({ children }) {
           </div>
           <div style={{ fontSize: 11, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 4 }}>
             <Zap size={10} color="var(--accent-violet)" />
-            6 modules ready
+            8 agents · SSE live stream
           </div>
         </div>
       </motion.aside>

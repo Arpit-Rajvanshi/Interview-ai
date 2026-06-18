@@ -69,6 +69,8 @@ class EvaluationScores(BaseModel):
     clarity: int
     depth: int
     confidence: int
+    architecture_understanding: Optional[int] = 50
+    tradeoff_reasoning: Optional[int] = 50
 
 
 class EvaluationResponse(BaseModel):

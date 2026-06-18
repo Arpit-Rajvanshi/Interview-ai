@@ -104,7 +104,7 @@ function WeaknessBar({ topic, intensity }) {
 export default function AnalyticsDashboard() {
   const navigate = useNavigate();
   const { evaluations, questions, answers, weaknessMap, candidateProfile, sessionId,
-    dashboardData, setDashboardData, resetInterview } = useStore();
+    dashboardData, setDashboardData, resetInterview, interviewPhase } = useStore();
 
   const [loading, setLoading] = useState(!dashboardData);
 
@@ -112,13 +112,15 @@ export default function AnalyticsDashboard() {
 
   // Compute real session stats
   const avgScores = hasSession ? {
-    technical_accuracy: Math.round(evaluations.reduce((s, e) => s + e.scores.technical_accuracy, 0) / evaluations.length),
-    clarity: Math.round(evaluations.reduce((s, e) => s + e.scores.clarity, 0) / evaluations.length),
-    depth: Math.round(evaluations.reduce((s, e) => s + e.scores.depth, 0) / evaluations.length),
-    confidence: Math.round(evaluations.reduce((s, e) => s + e.scores.confidence, 0) / evaluations.length),
+    technical_accuracy: Math.round(evaluations.reduce((s, e) => s + (e.scores?.technical_accuracy || 0), 0) / evaluations.length),
+    clarity: Math.round(evaluations.reduce((s, e) => s + (e.scores?.clarity || 0), 0) / evaluations.length),
+    depth: Math.round(evaluations.reduce((s, e) => s + (e.scores?.depth || 0), 0) / evaluations.length),
+    confidence: Math.round(evaluations.reduce((s, e) => s + (e.scores?.confidence || 0), 0) / evaluations.length),
+    architecture_understanding: Math.round(evaluations.reduce((s, e) => s + (e.scores?.architecture_understanding || 0), 0) / evaluations.length),
+    tradeoff_reasoning: Math.round(evaluations.reduce((s, e) => s + (e.scores?.tradeoff_reasoning || 0), 0) / evaluations.length),
   } : null;
 
-  const overallScore = avgScores ? Math.round(Object.values(avgScores).reduce((a, b) => a + b, 0) / 4) : 0;
+  const overallScore = avgScores ? Math.round(Object.values(avgScores).reduce((a, b) => a + b, 0) / 6) : 0;
 
   const perQuestion = questions.map((q, i) => ({
     label: `Q${i + 1}`,
@@ -147,7 +149,14 @@ export default function AnalyticsDashboard() {
   }, []);
 
   const d = dashboardData || FALLBACK;
-  const radarData = Object.entries(d.radar_chart).map(([subject, A]) => ({ subject, A }));
+  const radarData = (hasSession && avgScores) ? [
+    { subject: 'Technical', A: avgScores.technical_accuracy },
+    { subject: 'Clarity', A: avgScores.clarity },
+    { subject: 'Depth', A: avgScores.depth },
+    { subject: 'Confidence', A: avgScores.confidence },
+    { subject: 'Architecture', A: avgScores.architecture_understanding },
+    { subject: 'Trade-offs', A: avgScores.tradeoff_reasoning },
+  ] : Object.entries(d.radar_chart).map(([subject, A]) => ({ subject, A }));
 
   return (
     <div style={{ padding: '32px 40px', minHeight: '100vh' }}>
@@ -168,10 +177,12 @@ export default function AnalyticsDashboard() {
             onClick={() => { resetInterview(); navigate('/upload'); }}>
             <RefreshCw size={14} /> New Session
           </button>
-          <button className="btn-primary" style={{ fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}
-            onClick={() => navigate('/interview')}>
-            <Zap size={14} /> Continue Interview <ChevronRight size={14} />
-          </button>
+          {sessionId && interviewPhase !== 'complete' && (
+            <button className="btn-primary" style={{ fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}
+              onClick={() => navigate('/interview')}>
+              <Zap size={14} /> Continue Interview <ChevronRight size={14} />
+            </button>
+          )}
         </div>
       </motion.div>
 
@@ -205,7 +216,7 @@ export default function AnalyticsDashboard() {
           <div style={{ display: 'flex', justifyContent: 'space-around', padding: '16px 0', borderTop: '1px solid rgba(255,255,255,0.06)', borderBottom: '1px solid rgba(255,255,255,0.06)', marginBottom: 24 }}>
             {avgScores && Object.entries(avgScores).map(([key, val], i) => (
               <ScoreRing key={key} score={val} label={key.replace('_', ' ')}
-                color={['#8b5cf6','#06b6d4','#10b981','#f59e0b'][i]} size={80} />
+                color={['#8b5cf6','#06b6d4','#10b981','#f59e0b','#ec4899','#f97316'][i]} size={80} />
             ))}
           </div>
 

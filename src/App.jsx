@@ -5,6 +5,7 @@ import LandingPage from './pages/LandingPage';
 import ResumeUploadPage from './pages/ResumeUploadPage';
 import InterviewSessionPage from './pages/InterviewSessionPage';
 import AnalyticsDashboard from './pages/AnalyticsDashboard';
+import SessionHistoryPage from './pages/SessionHistoryPage';
 
 export default function App() {
   return (
@@ -29,6 +30,7 @@ export default function App() {
           <Route path="/upload" element={<ResumeUploadPage />} />
           <Route path="/interview" element={<InterviewSessionPage />} />
           <Route path="/dashboard" element={<AnalyticsDashboard />} />
+          <Route path="/history" element={<SessionHistoryPage />} />
         </Routes>
       </Layout>
     </BrowserRouter>

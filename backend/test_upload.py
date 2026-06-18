@@ -42,40 +42,46 @@ try:
     profile = data["candidate_profile"]
     parsed = data["parsed_resume"]
 
-    print("=" * 55)
-    print("  🧬 CANDIDATE PROFILE")
-    print("=" * 55)
+    print("=" * 65)
+    print("  🧬 MULTI-AGENT CANDIDATE ANALYSIS & AUDIT")
+    print("=" * 65)
+    print(f"  Candidate Name : {parsed.get('candidate_name', 'Unknown')}")
     print(f"  Career Focus   : {profile['career_focus']}")
-    print(f"  Experience     : {profile['experience_level']}")
-    print(f"  AI Confidence  : {round(profile['ai_confidence_score'] * 100)}%")
-    print(f"  Tags           : {', '.join(profile.get('profile_tags', []))}")
+    print(f"  Experience     : {profile['experience_level']} ({parsed.get('experience_years', 0)} years)")
+    print(f"  Target Diff    : {profile['recommended_difficulty'].upper()}")
     print()
-    print("  📌 Interview Strategy:")
-    strat = profile.get("interview_strategy", {})
-    print(f"    Difficulty    : {strat.get('difficulty', 'adaptive')}")
-    print(f"    Domains       : {', '.join(strat.get('domains', []))}")
+    print("  ⚠️  Claims Inconsistency Audit:")
+    inconsistencies = parsed.get("inconsistencies", [])
+    if inconsistencies:
+        for inc in inconsistencies:
+            print(f"    • [FLAG] {inc}")
+    else:
+        print("    • No major claims or timeline inconsistencies flagged.")
     print()
-    print("  ⚡ Skill Strengths:")
-    for skill, strength in profile.get("skill_strengths", {}).items():
-        bar = "█" * int(strength * 20) + "░" * (20 - int(strength * 20))
-        print(f"    {skill:<18} {bar} {round(strength * 100)}%")
+    print("  📌 Planned Interview Roadmap:")
+    roadmap = profile.get("roadmap", {})
+    print(f"    Progression   : {roadmap.get('description', '')}")
+    print(f"    Phase Order   : {' → '.join(roadmap.get('order', []))}")
     print()
-    print("  📁 Detected Skills by Category:")
-    for cat, skills in parsed.get("detected_skills", {}).items():
-        print(f"    {cat:<14} : {', '.join(skills)}")
+    print("  ⚡ Initial Skill Estimates:")
+    for skill, score in profile.get("skill_confidence_scores", {}).items():
+        val = float(score)
+        bar = "█" * int(val * 20) + "░" * (20 - int(val * 20))
+        print(f"    {skill:<18} {bar} {round(val * 100)}%")
     print()
-    print("  🏗️  Projects Parsed:")
+    print("  📁 Extracted Skills:")
+    print(f"    {', '.join(parsed.get('skills', []))}")
+    print()
+    print("  🏗️  Semantic Project Memory Index:")
     for proj in parsed.get("projects", []):
         print(f"    • {proj['name']}")
-        print(f"      Impact: {proj['impact']}")
+        print(f"      Tech: {', '.join(proj.get('technologies', []))}")
     print()
-    print("  🤖 AI Summary:")
-    print(f"    {profile.get('summary', '')}")
-    print()
-    print("=" * 55)
+    print("=" * 65)
     print(f"  ✅ Status: {data['status'].upper()}")
     print("  👉 Open http://localhost:5173/upload to see it in the UI!")
-    print("=" * 55)
+    print("=" * 65)
 
 except Exception as e:
     print(f"❌ Error: {e}")
+

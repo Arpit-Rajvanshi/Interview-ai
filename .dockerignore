@@ -1,0 +1,12 @@
+node_modules/
+dist/
+backend/
+.git/
+.gitignore
+*.md
+*.pdf
+*.jpg
+.env
+.env.*
+docker-compose.yml
+.gemini/
